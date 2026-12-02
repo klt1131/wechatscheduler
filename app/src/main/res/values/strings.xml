@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">定时微信助手</string>
+    <string name="task_edit_title">编辑任务</string>
+    <string name="a11y_label">定时微信助手（自动发送）</string>
+    <string name="a11y_desc">用于在指定时间自动打开微信、选择联系人并发送你预设的消息。仅在你设置的任务触发时工作。</string>
+
+    <string name="notif_channel_name">定时发送</string>
+    <string name="notif_channel_desc">显示定时发送任务的执行状态</string>
+
+    <string name="status_title">运行条件检查</string>
+    <string name="status_a11y">无障碍服务</string>
+    <string name="status_exact_alarm">精确闹钟</string>
+    <string name="status_notification">通知权限</string>
+    <string name="status_battery">电池优化豁免</string>
+    <string name="status_on">已开启</string>
+    <string name="status_off">未开启</string>
+    <string name="go_settings">去设置</string>
+
+    <string name="empty_hint">还没有任务。点右下角 + 新建一条定时发送。</string>
+    <string name="fab_add">新建任务</string>
+
+    <string name="hint_contact">联系人名称（与微信里显示完全一致）</string>
+    <string name="hint_message">要发送的消息</string>
+    <string name="label_time">发送时间</string>
+    <string name="label_repeat">每天重复</string>
+    <string name="label_once">关闭后只执行一次：今天该时刻（若已过则顺延到明天）</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_test">立即测试发送</string>
+    <string name="btn_delete">删除</string>
+
+    <string name="confirm_delete">删除这条任务？</string>
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="saved">已保存</string>
+    <string name="need_contact">请填写联系人</string>
+    <string name="need_message">请填写消息内容</string>
+
+    <string name="task_switch_desc">启用或停用该任务</string>
+    <string name="task_time_daily">每天 %1$s</string>
+    <string name="task_time_once">仅一次 %1$s</string>
+</resources>
