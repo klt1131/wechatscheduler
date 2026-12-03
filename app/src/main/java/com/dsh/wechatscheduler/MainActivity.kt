@@ -13,11 +13,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.dsh.wechatscheduler.acs.DiagCapture
 import com.dsh.wechatscheduler.alarm.AlarmScheduler
 import com.dsh.wechatscheduler.data.TaskStore
 import com.dsh.wechatscheduler.ui.TaskAdapter
 import com.dsh.wechatscheduler.util.Perms
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -89,6 +93,8 @@ class MainActivity : AppCompatActivity() {
             Perms.openBatterySettings(this)
         }
 
+        findViewById<View>(R.id.btnDump).setOnClickListener { onDumpClick() }
+
         ensureNotificationPermission()
     }
 
@@ -146,5 +152,56 @@ class MainActivity : AppCompatActivity() {
 
     private fun toast(msg: String) {
         android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    // ---------------- 诊断：抓取微信界面结构 ----------------
+
+    private fun onDumpClick() {
+        if (!Perms.isA11yEnabled(this)) {
+            AlertDialog.Builder(this)
+                .setMessage(R.string.dump_need_a11y)
+                .setPositiveButton(R.string.go_settings) { _, _ -> Perms.openAccessibilitySettings(this) }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+            return
+        }
+
+        val wasOn = DiagCapture.isEnabled(this)
+        val dump = DiagCapture.lastDump()
+
+        if (!wasOn || dump.isBlank()) {
+            DiagCapture.setEnabled(this, true)
+            AlertDialog.Builder(this)
+                .setTitle(R.string.dump_title)
+                .setMessage(R.string.dump_off_hint)
+                .setPositiveButton(R.string.confirm, null)
+                .show()
+            return
+        }
+
+        DiagCapture.setEnabled(this, false)
+        val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+            .format(Date(DiagCapture.lastAt()))
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dump_title)
+            .setMessage(getString(R.string.dump_ready, time) + "\n\n" + dump.take(1200))
+            .setPositiveButton(R.string.dump_share) { _, _ -> shareDump(dump) }
+            .setNeutralButton(R.string.dump_copy) { _, _ ->
+                val cm = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("wechat-ui-dump", dump))
+                toast(getString(R.string.dump_copied))
+            }
+            .setNegativeButton(R.string.dump_close, null)
+            .show()
+    }
+
+    private fun shareDump(dump: String) {
+        val i = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "微信界面结构抓取")
+            putExtra(Intent.EXTRA_TEXT, dump)
+        }
+        runCatching { startActivity(Intent.createChooser(i, getString(R.string.dump_share))) }
+            .onFailure { toast("没有可分享的应用") }
     }
 }
