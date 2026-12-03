@@ -41,7 +41,7 @@ object UiDump {
         if (!node.isEnabled) flags.append("禁用 ")
         if (!node.isVisibleToUser) flags.append("不可见 ")
 
-        sb.append(' '.repeat(depth * 2))
+        sb.append(" ".repeat(depth * 2))
             .append(node.className?.toString()?.substringAfterLast('.') ?: "?")
             .append(" | ").append(node.text?.toString()?.replace('\n', ' ') ?: "")
             .append(" | ").append(node.contentDescription?.toString()?.replace('\n', ' ') ?: "")

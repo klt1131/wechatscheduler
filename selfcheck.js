@@ -104,6 +104,25 @@ for (const f of ktFiles) {
       problems.push(`${rel}: package ${pkgMatch[1]} 与目录不一致`);
     }
   }
+
+  // Char 上调用 String 扩展方法 —— 本机没有 Kotlin 编译器，这类类型错误只能靠正则拦。
+  // 真实教训：' '.repeat(n) 编译失败，报 "receiver type mismatch"，
+  // public fun CharSequence.repeat(n: Int): String defined in kotlin.text
+  const STRING_ONLY = [
+    "repeat", "plus", "trim", "trimStart", "trimEnd", "uppercase", "lowercase",
+    "contains", "startsWith", "endsWith", "substring", "substringAfter",
+    "substringAfterLast", "substringBefore", "substringBeforeLast",
+    "replace", "split", "toIntOrNull", "toDoubleOrNull", "padStart", "padEnd",
+  ];
+  const charCall = new RegExp(
+    "'(?:[^'\\\\]|\\\\.)'\\s*\\.\\s*(" + STRING_ONLY.join("|") + ")\\s*\\(",
+    "g"
+  );
+  for (const m of t.matchAll(charCall)) {
+    problems.push(
+      `${rel}: Char 上调用 .${m[1]}() 会编译失败（应改用双引号字符串）：${m[0]}`
+    );
+  }
 }
 
 // ---------------- 工程内部 import 可解析 ----------------
